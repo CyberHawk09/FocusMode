@@ -249,7 +249,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
   <div class="modal">
     <div class="mtitle" id="mTitle">// new task</div>
     <div class="field"><label>task</label><input type="text" id="taskInp" placeholder="what needs to be done?" maxlength="120" onkeydown="if(event.key==='Enter')saveTask()"></div>
-    <div class="field"><label>due date (optional)</label><input type="date" id="dateInp"></div>
+    <div class="field">
+    <label>due date (optional)</label>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <input type="date" id="dateInp" style="flex:1">
+      <button type="button" id="clearDateBtn" onclick="clearDate()" style="display:none;background:none;border:1px solid var(--border);color:var(--tdim);border-radius:var(--r);padding:8px 10px;font-family:var(--mono);font-size:11px;cursor:pointer;white-space:nowrap;transition:all .18s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--tdim)'">✕ clear</button>
+    </div>
+  </div>
     <div class="field" id="timeField" style="display:none"><label>due time (optional)</label><input type="time" id="timeInp"></div>
     <div class="field"><label>description (optional)</label><textarea id="descInp" placeholder="add details, notes, links…" maxlength="1000" rows="4"></textarea></div>
     <div class="field"><label>tags (optional)</label><div class="tpicker" id="tagPicker"></div></div>
@@ -716,10 +722,15 @@ function openAdd(){
   editId=null;document.getElementById('mTitle').textContent='// new task';
   document.getElementById('taskInp').value='';
   document.getElementById('dateInp').value='';
+  document.getElementById('clearDateBtn').style.display='none';
   document.getElementById('timeInp').value='';
   document.getElementById('timeField').style.display='none';
   document.getElementById('descInp').value='';
-  document.getElementById('dateInp').onchange=()=>{document.getElementById('timeField').style.display=document.getElementById('dateInp').value?'block':'none';};
+  document.getElementById('dateInp').onchange=()=>{
+    const hasDate=!!document.getElementById('dateInp').value;
+    document.getElementById('timeField').style.display=hasDate?'block':'none';
+    document.getElementById('clearDateBtn').style.display=hasDate?'inline-block':'none';
+  };
   pSel=new Set();drawPicker();document.getElementById('taskModal').classList.add('open');
   setTimeout(()=>document.getElementById('taskInp').focus(),120);
 }
@@ -728,9 +739,14 @@ function openEdit(id){
   document.getElementById('mTitle').textContent='// edit task';
   document.getElementById('taskInp').value=t.title;
   document.getElementById('dateInp').value=t.date||'';
+  document.getElementById('clearDateBtn').style.display=t.date?'inline-block':'none';
   document.getElementById('timeInp').value=t.time||'';
   document.getElementById('timeField').style.display=t.date?'block':'none';
-  document.getElementById('dateInp').onchange=()=>{document.getElementById('timeField').style.display=document.getElementById('dateInp').value?'block':'none';};
+  document.getElementById('dateInp').onchange=()=>{
+    const hasDate=!!document.getElementById('dateInp').value;
+    document.getElementById('timeField').style.display=hasDate?'block':'none';
+    document.getElementById('clearDateBtn').style.display=hasDate?'inline-block':'none';
+  };
   document.getElementById('descInp').value=t.desc||'';
   pSel=new Set(t.tags||[]);drawPicker();document.getElementById('taskModal').classList.add('open');
   setTimeout(()=>document.getElementById('taskInp').focus(),120);
@@ -880,6 +896,12 @@ function doImport(input){
     }
   };
   reader.readAsText(file);
+}
+function clearDate(){
+  document.getElementById('dateInp').value='';
+  document.getElementById('timeInp').value='';
+  document.getElementById('timeField').style.display='none';
+  document.getElementById('clearDateBtn').style.display='none';
 }
 
 function closeM(id){document.getElementById(id).classList.remove('open');}

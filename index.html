@@ -340,6 +340,16 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--s
       </label>
       <div id="importStatus" class="bk-status"></div>
     </div>
+    <div class="bk-divider"></div>
+    <div class="bk-section">
+      <div class="bk-label">merge</div>
+      <div class="bk-desc">Add tasks and tags from a backup file to your current data. Nothing is removed; if a task is in both, your current version is kept.</div>
+      <label class="btn bs bk-file-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px;display:inline;margin-right:6px;vertical-align:middle"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 009 9"/></svg>choose file to merge…
+        <input type="file" id="mergeFile" accept=".json" style="display:none" onchange="doMerge(this)">
+      </label>
+      <div id="mergeStatus" class="bk-status"></div>
+    </div>
     <div class="mbtns" style="margin-top:16px">
       <button class="btn bs" onclick="closeM('backupModal')">close</button>
     </div>
@@ -434,7 +444,7 @@ function matchFilter(task){if(!activeFilters.size)return true;return(task.tags||
 
 function updateOnline(){
   isOnline=navigator.onLine;
-  const d=document.getElementById('odot');
+  const d=document.getElementById('odot');if(!d)return; // indicator is optional
   d.classList.toggle('off',!isOnline);
   d.title=isOnline?'online':'offline';
 }
@@ -929,6 +939,8 @@ function saveEditTag(){
 function openBackup(){
   document.getElementById('importStatus').textContent='';
   document.getElementById('importFile').value='';
+  document.getElementById('mergeStatus').textContent='';
+  document.getElementById('mergeFile').value='';
   document.getElementById('backupModal').classList.add('open');
 }
 function doExport(){
@@ -966,6 +978,53 @@ function doImport(input){
   reader.readAsText(file);
 }
 
+// Combine a backup with the current data. Never modifies state; throws if the backup is malformed.
+function mergeData(data){
+  if(!data||!Array.isArray(data.tasks)||!Array.isArray(data.userTags)) throw new Error('invalid format');
+  const newTags=[...userTags],tagMap=new Map(); // backup tag id -> id to use here
+  data.userTags.forEach(tag=>{
+    if(!tag||!tag.id||typeof tag.label!=='string') throw new Error('invalid tag');
+    const label=tag.label.toLowerCase();
+    // Same id = same tag; same name = equivalent tag created separately
+    const match=newTags.find(t=>t.id===tag.id)||newTags.find(t=>t.label.toLowerCase()===label);
+    if(!match)newTags.push(tag);
+    tagMap.set(tag.id,match?match.id:tag.id);
+  });
+  const newTasks=[...tasks],ids=new Set(tasks.map(t=>t.id));
+  data.tasks.forEach(task=>{
+    if(!task||!task.id||typeof task.title!=='string') throw new Error('invalid task');
+    if(ids.has(task.id))return;
+    ids.add(task.id);
+    const tags=[...new Set((task.tags||[]).map(id=>tagMap.get(id)).filter(Boolean))];
+    newTasks.push({...task,tags,subtasks:task.subtasks||[]});
+  });
+  return{tasks:newTasks,userTags:newTags};
+}
+function doMerge(input){
+  const file=input.files[0];if(!file)return;
+  const status=document.getElementById('mergeStatus');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result),merged=mergeData(data);
+      const addedTasks=merged.tasks.length-tasks.length,addedTags=merged.userTags.length-userTags.length;
+      const skipped=data.tasks.length-addedTasks;
+      tasks=merged.tasks;
+      userTags=merged.userTags;
+      saveTasks();saveTags();
+      renderAllFBs();rerender();
+      status.style.color='var(--green)';
+      status.textContent='✓ added '+addedTasks+' tasks, '+addedTags+' tags'+(skipped?' ('+skipped+' tasks already here)':'');
+      toast('✓ backup merged');
+    }catch(err){
+      status.style.color='var(--red)';
+      status.textContent='✗ invalid backup file';
+    }
+    input.value=''; // allow choosing the same file again
+  };
+  reader.readAsText(file);
+}
+
 function closeM(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.mbg').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)closeM(m.id);});});
 document.addEventListener('keydown',e=>{
@@ -979,7 +1038,8 @@ document.addEventListener('keydown',e=>{
 });
 
 loadAll();updateOnline();activeFilters.clear();
-if(!tasks.length){
+// Sample tasks for first-time users only; an existing but empty list stays empty
+if(localStorage.getItem('fm_tasks')===null){
   const today=new Date(),fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const tom=new Date(today);tom.setDate(tom.getDate()+1);const nxt=new Date(today);nxt.setDate(nxt.getDate()+3);
   tasks=[

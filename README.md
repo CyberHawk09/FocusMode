@@ -21,11 +21,27 @@
 
 ### Getting started
 
-Open `index.html` in a modern browser. That's it. You're in.
+Go to **<https://cyberhawk09.github.io/FocusMode/>**. That's it. You're in.
 
-Want it on your home screen, or offline? The files must be served over `https://` or from `localhost` (see [Running locally](#running-locally)). Then use your browser's "Install app" or "Add to Home Screen" option.
+Want it on your home screen, or offline? See [Add it to your home screen](#add-it-to-your-home-screen). It takes about ten seconds.
+
+Prefer to run your own copy? Download the files and open `index.html` in a modern browser. To install your copy or use it offline, the files must be served over `https://` or from `localhost` (see [Running locally](#running-locally)). Each copy keeps its own tasks, so use [a backup](#your-data-and-backups) to move them between your copy and the website.
 
 The first time you open the app, it adds a few sample tasks to play with. Delete them whenever you like.
+
+### Add it to your home screen
+
+First, open <https://cyberhawk09.github.io/FocusMode/> on your device. Then:
+
+| Device | Steps |
+| --- | --- |
+| **iPhone or iPad** (Safari) | Tap the **Share** button (the square with an arrow; you may need to tap **⋯** first), scroll down, tap **Add to Home Screen**, then **Add**. |
+| **Android** (Chrome) | Tap the **⋮** menu, tap **Add to Home screen** or **Install app**, then confirm. |
+| **Computer** (Chrome or Edge) | Click the install icon at the right end of the address bar, then **Install**. |
+
+Now open it from its icon, just like any other app. Menu names can vary a little between browser versions.
+
+**Already added tasks in Safari?** On iPhone and iPad, the home screen app keeps its own separate list. [Export a backup](#your-data-and-backups) in Safari, then import it in the app.
 
 ### Break it down
 
@@ -95,6 +111,8 @@ FocusMode is plain HTML, CSS and JavaScript. There are no dependencies, framewor
 | `icon-*.png`, `favicon-*`, `FocusMode Icon.png` | Icons. |
 
 ### Running locally
+
+To just use the app, go to <https://cyberhawk09.github.io/FocusMode/>. Run it locally if you want to change the code or host your own copy.
 
 Service workers do not run from `file://`, so use any static file server:
 

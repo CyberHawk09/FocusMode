@@ -33,7 +33,7 @@ The first time you open the app, it adds a few sample tasks to play with. Delete
 
 "Plan the ski trip" is scary. "Book the cabin" is not. Tap a task's progress bar or its checklist icon to open its subtasks. Each one can have its own description, due date and time: add it, then tap the pencil. New ones go to the bottom, and you can drag them into any order.
 
-Now the clever bit: tick **use the next unfinished subtask's date** in the task editor, and the big task always shows the date of whatever is due next. Finish a step and it moves on to the next one by itself. When every dated step is done, it shows the last one's date. (If no subtask has a date, the task keeps its own.)
+Now the clever bit: tick **match subtask dates** in the task editor, and the big task always shows the date of whatever is due next. Finish a step and it moves on to the next one by itself. When every dated step is done, it shows the last one's date. (Add a dated subtask first, so there's something to match.)
 
 ### Find it fast, fix it faster
 
@@ -49,7 +49,7 @@ Got a bit trigger-happy? Every deleted or completed task, and every deleted subt
 | --- | --- |
 | **Tasks** | Tap **+** in the list view. A task has a title and, optionally, a due date, due time, description and tags. The time field appears once a date is set, and both have a button to clear them. The **+** ducks out of the way when you reach the bottom of the list, and pops back when you scroll up. |
 | **Subtasks** | Tap the checklist icon or the progress bar on a task. Subtasks can have their own description, date and time, and stay in the order you drag them into. Finished ones stay with their task. Cards show a progress bar once a task has subtasks. |
-| **Automatic dates** | Tick **use the next unfinished subtask's date** in the task editor to have a task follow its subtasks. |
+| **Automatic dates** | Tick **match subtask dates** in the task editor to have a task follow its subtasks. |
 | **Tags** | Create tags from the task form, in one of eight colours. Use **manage** in the task form to rename, recolour or delete them. Tap tags in the filter bar to show only matching tasks. |
 | **Search** | Type in the box next to the sort buttons, in the list or done view. |
 | **Sorting** | Sort active tasks by date, or choose **manual** and drag them into order. Drag towards the top or bottom of the screen to scroll; the closer to the edge, the faster it goes. |
@@ -140,7 +140,7 @@ Useful functions:
 
 `sw.js` loads the page from the network when possible and uses its cached copy when offline. Icons, the manifest and the font stylesheet are served from the cache first.
 
-**Change the `CACHE` version string whenever you change a cached file** (for example, `focusmode-v3` to `focusmode-v4`, keeping the `focusmode-` prefix). This refreshes the offline copy and the cached assets for returning users.
+**Change the `CACHE` version string whenever you change a cached file** (for example, `focusmode-v3.1` to `focusmode-v3.2`, keeping the `focusmode-` prefix). This refreshes the offline copy and the cached assets for returning users.
 
 The cache holds only the app's files. Tasks and tags are in `localStorage`, so changing the version never affects user data. To keep existing data readable, do not rename the `fm_tasks` or `fm_tags` keys, and make any new task fields optional.
 

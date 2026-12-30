@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<title>FocusMode self-check</title>
+<!-- Serve the folder and open this page. Saving is switched off, so your own tasks are not changed. -->
+<pre id="out">running…</pre>
+<iframe id="app" src="index.html" width="400" height="700"></iframe>
+<script>
+document.getElementById('app').onload=e=>{
+  const w=e.target.contentWindow,out=document.getElementById('out');
+  w.Storage.prototype.setItem=()=>{};
+  try{
+    out.textContent=w.eval(`(()=>{
+      const ok=(name,pass)=>{if(!pass)throw new Error(name);};
+      const sub=(date,time,done)=>({id:uid(),title:'s',date,time,done});
+      const set=ids=>{tasks=ids.map(id=>({id,title:id,done:false,tags:[],subtasks:[]}));};
+      const ids=()=>tasks.map(t=>t.id).join('');
+      const undo=i=>document.querySelectorAll('.toast button')[i].click();
+
+      set(['a']);const a=tasks[0];a.autoDate=true;
+      a.date='2030-05-05';saveTasks();ok('no dated subtasks keeps own date',a.date==='2030-05-05');
+      a.subtasks=[sub('2030-01-03',null,false),sub('2030-01-02','10:00',false),sub('2030-01-02','09:00',true),sub(null,null,false)];
+      saveTasks();ok('first unfinished subtask',a.date==='2030-01-02'&&a.time==='10:00');
+      a.subtasks.forEach(s=>s.done=true);saveTasks();ok('all done uses last date',a.date==='2030-01-03'&&a.time===null);
+
+      set(['a','b','c']);deleteTask('a');deleteTask('b');undo(0);undo(0);ok('undo oldest first',ids()==='abc');
+      deleteTask('a');deleteTask('b');undo(1);undo(0);ok('undo newest first',ids()==='abc');
+
+      tasks[1].subtasks=[{id:'s',title:'Buy Milk',done:false}];
+      document.getElementById('listSearch').value='milk';ok('search finds parent by subtask',getActive().map(t=>t.id).join('')==='b');
+      ok('calendar includes subtasks',(tasks[1].subtasks[0].date='2030-02-02',dueOn('2030-02-02')[0].parent.id==='b'));
+      document.querySelectorAll('.toast').forEach(t=>t.remove());
+      tasks[0].subtasks=['x','y','z'].map(id=>({id,title:id,done:false}));
+      openDetail('a');deleteSub('a',1);undo(0);ok('undo subtask',tasks[0].subtasks.map(s=>s.id).join('')==='xyz');
+      return 'all checks passed';
+    })()`);
+  }catch(err){out.textContent='FAILED: '+err.message;}
+};
+</script>

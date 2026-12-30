@@ -1,4 +1,4 @@
-const CACHE = 'focusmode-v2';
+const CACHE = 'focusmode-v3';
 const ASSETS = [
   './index.html',
   './manifest.json',
